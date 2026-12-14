@@ -1,20 +1,46 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { useContext } from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import AuthContextProvider, { AuthContext } from './src/util/auth-context';
+import HomeScreen from './src/screens/Home';
+import ProfileScreen from './src/screens/Profile';
+import SignInScreen from './src/screens/auth/Signin';
+import SignUpScreen from './src/screens/auth/Signup';
 
-export default function App() {
+const Stack = createNativeStackNavigator();
+
+function RootStack({ isSignedIn }) {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <Stack.Navigator screenOptions={{ headerTitleAlign: 'center' }}>
+      {isSignedIn ? (
+        <>
+          <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'Domov' }} />
+          <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profil' }} />
+        </>
+      ) : (
+        <>
+          <Stack.Screen name="SignIn" component={SignInScreen} options={{ title: 'Prihlásenie' }} />
+          <Stack.Screen name="SignUp" component={SignUpScreen} options={{ title: 'Registrácia' }} />
+        </>
+      )}
+    </Stack.Navigator>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+function Navigation() {
+  const { isAuthenticated } = useContext(AuthContext);
+
+  return (
+    <NavigationContainer>
+      <RootStack isSignedIn={isAuthenticated} />
+    </NavigationContainer>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthContextProvider>
+      <Navigation />
+    </AuthContextProvider>
+  );
+}
